@@ -11,8 +11,7 @@ Sebelum melakukan clone dan menjalankan proyek ini, pastikan komputer/laptop And
 - **Git** ([Unduh Git](https://git-scm.com/))
 - **PHP** versi 8.2 atau lebih baru
 - **Composer** ([Unduh Composer](https://getcomposer.org/))
-- **Database Server** (MySQL / MariaDB, misalnya melalui XAMPP, Laragon, Docker, atau native)
-- **Node.js & NPM** (Opsional, versi LTS untuk kompilasi aset frontend)
+- **Ekstensi PHP `pdo_sqlite`** untuk database lokal bawaan. MySQL atau MariaDB dapat digunakan jika diperlukan.
 
 ---
 
@@ -64,59 +63,38 @@ php artisan key:generate
 
 ---
 
-### 5. Konfigurasi Database
-1. Pastikan service **MySQL** sudah berjalan (misal klik **Start** pada Apache & MySQL di XAMPP / Laragon).
-2. Buka aplikasi manajemen database Anda (phpMyAdmin, DBeaver, TablePlus, atau CLI) lalu buat sebuah database baru, misalnya dengan nama:
-   ```sql
-   CREATE DATABASE jurnalmodul4;
-   ```
-3. Buka file `.env` menggunakan teks editor (VS Code), cari baris konfigurasi database, dan sesuaikan:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=jurnalmodul4
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-   *(Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` jika MySQL Anda menggunakan password khusus).*
+### 5. Siapkan Database dan Akun Demo
 
----
+Konfigurasi `.env.example` menggunakan SQLite. Dari folder proyek, jalankan migrasi dan seeder:
 
-### 6. Jalankan Migrasi & Seeder Awal
-Jalankan migrasi database dan pengisian data dummy awal:
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 ```
-Perintah ini akan membuat struktur tabel dasar Modul 3 dan memasukkan akun default Dosen & Mahasiswa.
 
----
+Jika Laravel meminta izin membuat `database/database.sqlite`, pilih **Yes**. Migrasi membuat tabel yang diperlukan, termasuk tabel sesi untuk halaman login. Seeder menambahkan akun demo dan data kuliah.
 
-### 7. (Opsional) Install & Kompilasi Aset Frontend
-Jika Anda ingin memperbarui atau membangun aset Tailwind CSS / Vite:
-```bash
-npm install
-npm run build
+Jika menggunakan MySQL atau MariaDB, buat database `jurnalmodul4` terlebih dahulu dan sesuaikan `.env` sebelum menjalankan migrasi:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=jurnalmodul4
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
 ---
 
-### 8. Jalankan Server Lokal Laravel
-Jalankan development server Laravel:
+### 6. Jalankan Server Lokal Laravel
+
+Jalankan server dari folder proyek dan biarkan terminal terbuka:
+
 ```bash
-php artisan serve
-```
-Buka peramban (browser) Anda dan akses alamat:
-```text
-http://127.0.0.1:8000
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-> **Catatan Penting saat Pengerjaan:**
-> Setiap kali Anda selesai mengerjakan **TODO 1** (Migration) dan **TODO 8** (Seeder), jalankan kembali:
-> ```bash
-> php artisan migrate:fresh --seed
-> ```
-> agar penambahan kolom tabel dan data seeder baru masuk ke dalam database.
+Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Halaman Blade memuat CSS langsung sehingga bisa dibuka tanpa menjalankan npm. Jika memakai virtual host Apache di Laragon, arahkan document root ke folder `public` proyek dan sesuaikan `APP_URL` di `.env`.
 
 ---
 
@@ -197,5 +175,5 @@ Kerjakan bagian-bagian yang ditandai komentar `TODO` secara berurutan pada 8 fil
 - **File:** `database/seeders/DatabaseSeeder.php`
 - **Instruksi:**
   - Tambahkan minimal 2 mata kuliah lagi dengan semester dan SKS berbeda, 1 akun mahasiswa tambahan, minimal 2 tugas perkuliahan (`Assignment`), serta contoh pengumpulan tugas (`Submission`) untuk menguji fitur filter, sorting, penilaian, dan export CSV.
-  - Jalankan `php artisan migrate:fresh --seed` untuk memuat seluruh data seeder baru.
+  - Jalankan `php artisan migrate --seed` untuk memuat migrasi yang belum dijalankan dan data seeder.
 
